@@ -1,0 +1,7 @@
+trade_id,cash_impact,bank_amount,difference,status
+T001,-150150.0,-150150.0,0.0,Matched
+T002,-190190.0,-190000.0,190.0,Mismatch
+T003,135864.0,135864.0,0.0,Matched
+T004,-52052.0,-52052.0,0.0,Matched
+T005,30969.0,30969.0,0.0,Matched
+T006,-38538.5,,,Missing in Bank

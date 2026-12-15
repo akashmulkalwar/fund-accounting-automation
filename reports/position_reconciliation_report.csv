@@ -1,0 +1,5 @@
+security,quantity_internal,quantity_custodian,difference,status
+HDFCBANK,20,20.0,0.0,Matched
+INFOSYS,80,80.0,0.0,Matched
+RELIANCE,40,0.0,-40.0,Missing in Custodian
+TCS,60,58.0,-2.0,Quantity Mismatch

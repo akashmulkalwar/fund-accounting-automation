@@ -1,0 +1,5 @@
+source,exception_type,record_id,details
+Cash Reconciliation,Cash Discrepancy,T002,Status: Mismatch
+Cash Reconciliation,Cash Discrepancy,T006,Status: Missing in Bank
+Position Reconciliation,Position Discrepancy,RELIANCE,Status: Missing in Custodian
+Position Reconciliation,Position Discrepancy,TCS,Status: Quantity Mismatch
