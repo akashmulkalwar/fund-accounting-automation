@@ -176,7 +176,17 @@ cash_status = status_counts(cash)
 position_status = status_counts(positions)
 cash_matched = int((cash["status"].astype(str).str.lower() == "matched").sum()) if "status" in cash.columns else 0
 position_matched = int((positions["status"].astype(str).str.lower() == "matched").sum()) if "status" in positions.columns else 0
-exception_count = len(exceptions)
+exception_count = (
+    int(
+        (
+            exceptions["status"]
+            .astype(str)
+            .str.strip()
+            .str.lower() == "open"
+        ).sum()
+    )
+    if "status" in exceptions.columns else 0
+)
 
 if page == "Executive Overview":
     st.markdown('<div class="section-title">Executive overview</div>', unsafe_allow_html=True)
