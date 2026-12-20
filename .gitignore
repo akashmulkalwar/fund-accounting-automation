@@ -1,0 +1,11 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.streamlit/secrets.toml
+.DS_Store
+reports_backup/
+.pytest_cache/dashboard_before_structure_fix.py
+dashboard_before_structure_fix.py
+dashboard_before_data_reports_fix.py

@@ -1,5 +1,5 @@
-source,exception_type,record_id,details
-Cash Reconciliation,Cash Discrepancy,T002,Status: Mismatch
-Cash Reconciliation,Cash Discrepancy,T006,Status: Missing in Bank
-Position Reconciliation,Position Discrepancy,RELIANCE,Status: Missing in Custodian
-Position Reconciliation,Position Discrepancy,TCS,Status: Quantity Mismatch
+exception_id,source,exception_type,record_id,details,severity,status,first_detected,last_detected,currently_detected,resolution_date,resolution_notes
+Cash Reconciliation|Cash Discrepancy|T002,Cash Reconciliation,Cash Discrepancy,T002,Reconciliation status: Mismatch,High,Resolved,2026-12-16,2026-12-17,True,2026-12-17,Verified cash discrepancy and completed review.
+Cash Reconciliation|Cash Discrepancy|T006,Cash Reconciliation,Cash Discrepancy,T006,Reconciliation status: Missing in Bank,High,Resolved,2026-12-16,2026-12-17,True,2026-12-17,
+Position Reconciliation|Position Discrepancy|RELIANCE,Position Reconciliation,Position Discrepancy,RELIANCE,Reconciliation status: Missing in Custodian,Medium,Resolved,2026-12-16,2026-12-17,True,2026-12-17,
+Position Reconciliation|Position Discrepancy|TCS,Position Reconciliation,Position Discrepancy,TCS,Reconciliation status: Quantity Mismatch,Medium,Resolved,2026-12-16,2026-12-17,True,2026-12-17,upate

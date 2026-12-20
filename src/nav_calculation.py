@@ -1,97 +1,103 @@
-
+from pathlib import Path
 import pandas as pd
-import os
 
-print("====================================")
-print("       FUND NAV CALCULATION")
-print("====================================")
+# ============================================================
+# FUND NAV CALCULATION ENGINE - EDUCATIONAL SAMPLE
+# Reads portfolio holdings from data/nav_inputs.csv and writes:
+#   reports/nav_holdings_report.csv
+#   reports/nav_summary.csv
+# ============================================================
 
-# Step 1: Fund financial information
-fund_name = "Growth Equity Fund"
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = BASE_DIR / "data"
+REPORT_DIR = BASE_DIR / "reports"
+INPUT_FILE = DATA_DIR / "nav_inputs.csv"
 
-cash_balance = 200000
-other_assets = 25000
-liabilities = 50000
-units_outstanding = 100000
+# Demo fund-level assumptions. Change these for a different sample fund.
+FUND_NAME = "Growth Equity Fund"
+CASH_BALANCE = 200000.00
+OTHER_ASSETS = 25000.00
+LIABILITIES = 50000.00
+UNITS_OUTSTANDING = 100000.00
 
-# Step 2: Read portfolio holdings
-file_path = "data/nav_inputs.csv"
 
-holdings = pd.read_csv(file_path)
+def main() -> None:
+    print("=" * 44)
+    print("          FUND NAV CALCULATION")
+    print("=" * 44)
 
-# Step 3: Validate input data
-required_columns = ["security", "quantity", "market_price"]
+    if not INPUT_FILE.exists():
+        raise FileNotFoundError(
+            f"NAV input file not found: {INPUT_FILE}. "
+            "Create data/nav_inputs.csv before running the calculator."
+        )
 
-if holdings.empty:
-    raise ValueError("Portfolio holdings file is empty.")
+    holdings = pd.read_csv(INPUT_FILE)
+    required_columns = ["security", "quantity", "market_price"]
 
-if not all(column in holdings.columns for column in required_columns):
-    raise ValueError("Required columns are missing.")
+    if holdings.empty:
+        raise ValueError("Portfolio holdings file is empty.")
 
-if holdings[required_columns].isnull().any().any():
-    raise ValueError("Missing values found in input data.")
+    missing_columns = [col for col in required_columns if col not in holdings.columns]
+    if missing_columns:
+        raise ValueError(f"Required columns are missing: {missing_columns}")
 
-if (holdings["quantity"] < 0).any() or (holdings["market_price"] < 0).any():
-    raise ValueError("Negative quantity or market price found.")
+    if holdings["security"].isna().any() or holdings["security"].astype(str).str.strip().eq("").any():
+        raise ValueError("Security names cannot be blank.")
 
-if units_outstanding <= 0:
-    raise ValueError("Units outstanding must be positive.")
+    for column in ["quantity", "market_price"]:
+        holdings[column] = pd.to_numeric(holdings[column], errors="coerce")
+        if holdings[column].isna().any():
+            raise ValueError(f"Column '{column}' contains missing or non-numeric values.")
 
-# Step 4: Calculate market value
-holdings["market_value"] = (
-    holdings["quantity"] * holdings["market_price"]
-)
+    if (holdings["quantity"] < 0).any():
+        raise ValueError("Negative security quantities are not allowed in this sample model.")
+    if (holdings["market_price"] < 0).any():
+        raise ValueError("Negative market prices are not allowed.")
+    if UNITS_OUTSTANDING <= 0:
+        raise ValueError("Units outstanding must be greater than zero.")
+    if min(CASH_BALANCE, OTHER_ASSETS, LIABILITIES) < 0:
+        raise ValueError("Cash, other assets and liabilities must not be negative.")
 
-total_investment = holdings["market_value"].sum()
+    # Security-level valuation
+    holdings["market_value"] = holdings["quantity"] * holdings["market_price"]
+    total_investment = float(holdings["market_value"].sum())
 
-# Step 5: Calculate total assets
-total_assets = (
-    total_investment + cash_balance + other_assets
-)
+    # Fund-level NAV calculation
+    total_assets = total_investment + CASH_BALANCE + OTHER_ASSETS
+    net_asset_value = total_assets - LIABILITIES
+    nav_per_unit = net_asset_value / UNITS_OUTSTANDING
 
-# Step 6: Calculate NAV
-nav = total_assets - liabilities
+    summary = pd.DataFrame([{
+        "fund_name": FUND_NAME,
+        "total_investment": total_investment,
+        "cash_balance": CASH_BALANCE,
+        "other_assets": OTHER_ASSETS,
+        "total_assets": total_assets,
+        "liabilities": LIABILITIES,
+        "net_asset_value": net_asset_value,
+        "units_outstanding": UNITS_OUTSTANDING,
+        "nav_per_unit": nav_per_unit,
+    }])
 
-# Step 7: Calculate NAV per unit
-nav_per_unit = nav / units_outstanding
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    holdings.to_csv(REPORT_DIR / "nav_holdings_report.csv", index=False)
+    summary.to_csv(REPORT_DIR / "nav_summary.csv", index=False)
 
-# Step 8: Display results
-print("\nFund Name:", fund_name)
-print("\nPortfolio Holdings:")
-print(holdings.to_string(index=False))
+    print(f"Fund name: {FUND_NAME}")
+    print("\nPortfolio holdings:")
+    print(holdings.to_string(index=False))
+    print(f"\nTotal investment: ₹{total_investment:,.2f}")
+    print(f"Cash balance: ₹{CASH_BALANCE:,.2f}")
+    print(f"Other assets: ₹{OTHER_ASSETS:,.2f}")
+    print(f"Total assets: ₹{total_assets:,.2f}")
+    print(f"Liabilities: ₹{LIABILITIES:,.2f}")
+    print(f"NET ASSET VALUE: ₹{net_asset_value:,.2f}")
+    print(f"NAV PER UNIT: ₹{nav_per_unit:,.4f}")
+    print("\nNAV reports generated:")
+    print(REPORT_DIR / "nav_summary.csv")
+    print(REPORT_DIR / "nav_holdings_report.csv")
 
-print("\nTotal Investment:", total_investment)
-print("Cash Balance:", cash_balance)
-print("Other Assets:", other_assets)
-print("Total Assets:", total_assets)
-print("Liabilities:", liabilities)
 
-print("\nNET ASSET VALUE:", nav)
-print("NAV PER UNIT:", round(nav_per_unit, 4))
-
-# Step 9: Save reports
-os.makedirs("reports", exist_ok=True)
-
-holdings.to_csv(
-    "reports/nav_holdings_report.csv",
-    index=False
-)
-
-summary = pd.DataFrame([{
-    "fund_name": fund_name,
-    "total_investment": total_investment,
-    "cash_balance": cash_balance,
-    "other_assets": other_assets,
-    "total_assets": total_assets,
-    "liabilities": liabilities,
-    "net_asset_value": nav,
-    "units_outstanding": units_outstanding,
-    "nav_per_unit": nav_per_unit
-}])
-
-summary.to_csv(
-    "reports/nav_summary.csv",
-    index=False
-)
-
-print("\nNAV reports generated successfully!")
+if __name__ == "__main__":
+    main()
